@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+# Leave the private store and its numeric owner intact, including on purge.
+if [ "$1" = remove ]; then
+    deb-systemd-helper mask hygionto.service
+    if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi
+elif [ "$1" = purge ]; then
+    deb-systemd-helper purge hygionto.service
+    deb-systemd-helper unmask hygionto.service
+fi

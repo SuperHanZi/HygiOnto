@@ -1,0 +1,30 @@
+[Unit]
+Description=HygiOnto personal service
+After=local-fs.target network.target
+
+[Service]
+Type=exec
+User=hygionto
+Group=hygionto
+WorkingDirectory=/var/lib/hygionto
+ExecStart=/usr/bin/python3 -I -B /usr/lib/hygionto/runtime.py
+UMask=0077
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/hygionto
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+LockPersonality=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target
