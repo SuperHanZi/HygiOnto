@@ -24,7 +24,7 @@ xcodebuild -project ios/PBHealth.xcodeproj -scheme PBHealth -configuration Debug
 ```sh
 python3.12 -B -m unittest discover -s Tests
 rev=$(git rev-parse HEAD)
-python3.12 -B packaging/release/build.py --version '0.1.1~l4.16' --revision "$rev" --phone-build 21 --model-agent agent --model-revision "$rev" --output .local-build/ubuntu
+python3.12 -B packaging/release/build.py --version '0.1.1~l4.17' --revision "$rev" --phone-build 21 --model-agent agent --model-revision "$rev" --output .local-build/ubuntu
 ```
 
 先核验安装件，再按[一页入门](packaging/ubuntu/START-HERE.md)检查服务、回放合成数据。实际配对和模型接入另行配置。仅授权后才发送健康资料。实时模式会持续收音并按轮送交文字与原声，请在私密场所主动开启并在使用后结束。模型可使用获准的文字和必要摘要，原声留在私人主机。请勿把真实语音、病历、健康记录、凭据或服务器日志作为 issue 附件。

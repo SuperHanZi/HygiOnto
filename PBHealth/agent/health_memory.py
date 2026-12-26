@@ -14,7 +14,8 @@ _TOPICS = {
 }
 _SCENES = ("下雨", "出差", "加班", "在家", "在办公室", "在外地", "开会", "工作日", "休息日")
 _REJECT = re.compile("他|她|朋友|同事|别人|孩子|家人|据说|听说|假如|如果|建议|模型|估计|可能|[？?「」“”]|"
-                     "药|医院|病历|检查报告|医生|诊断|密码|账号|密钥|身份证|能不能|吗|有没有|了没有|是否")
+                     "药|医院|病历|检查报告|医生|诊断|密码|账号|密钥|身份证|能不能|吗|有没有|了没有|是否|"
+                     "是不是|要是|假设|倘若|万一|只要|除非|别人说|说我|转述|我们")
 _PLAN = re.compile("约定|约好|打算|计划|准备|目标|明天要|我会|我决定|想坚持|承诺")
 _MISSED = re.compile("没(?:有)?(?:练|做|走|跑|去|喝|吃|睡|完成|上|参加)|未完成|没能|取消了")
 _DONE = re.compile("(?:练|做|走|跑|去|喝|吃|睡|爬|骑|游|参加|完成|上)(?:了|过了|完了)|已经完成|坚持了")
@@ -49,9 +50,30 @@ def allowed_history(text):
     return not _PRIVATE.search(text)
 
 
+_FIRST_PERSON = re.compile(
+    r"^(?:(?:昨天|今天|明天|今晚|明早|早上|中午|下午|晚上|刚才|刚刚|最近|这周|下周|周末|后天|昨晚|上午)\s*){0,3}我(?!们)")
+_NEW_QUESTION = re.compile(
+    r"^(?:那|接下来)?(?:你|您)(?:还|最|会|又|更|接下来|能|可以|有没有|还有){0,3}"
+    r"(?:想|要|觉得|怎么看|如何|建议|推荐|问|关心|好奇|认为|希望|了解|需要|在意|有什么|有啥)")
+
+
+def _assertion(sentence):
+    """Detach an independent invitation, never a confirmation tag or a condition."""
+    sentence = sentence.strip()
+    if not _FIRST_PERSON.match(sentence):
+        return sentence
+    for comma in re.finditer("[，,]", sentence):
+        tail = sentence[comma.end():].strip()
+        if _NEW_QUESTION.match(tail) and re.search(r"[?？]|什么|怎么|如何|哪|呢|吗|啥", tail):
+            # Retain every earlier clause for the usual attribution and intent checks.
+            return sentence[:comma.start()].strip()
+    return sentence
+
+
 def record(db, note, grant, facts, question=None):
     """Called inside the ready-receipt transaction. A model statement alone is not evidence."""
     for sentence in re.split(r"[。！!；;\n]", note["text"]):
+        sentence = _assertion(sentence)
         if _REJECT.search(sentence):
             continue
         topics = _topics(sentence)

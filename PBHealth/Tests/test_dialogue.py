@@ -525,3 +525,54 @@ class Dialogue(unittest.TestCase):
         sent = str(json.loads(self.invoke.call_args.args[1]))
         self.assertNotIn("医院报告",sent)
         self.assertNotIn("17854",sent)
+
+    def test_live_first_person_plan_before_independent_question_is_recalled_across_days(self):
+        import health_memory
+        insights.enable(self.home)
+        self.notes[self.key].update(day="2025-11-05", text="明天我打算去练单杠，你最想了解什么？")
+        self.invoke.return_value = "fixture", "你打算什么时候练？"
+        self.assertEqual(dialogue.request(self.home,self.key,1,live=True)["status"], "pending")
+        self.assertEqual(self.wait()["status"], "ready")
+        grant = dialogue._grant(self.home)[1]
+        with dialogue._store(self.home) as db:
+            rows = health_memory.recall(db, self.home, grant, DAY, "以前单杠有什么安排？")
+        self.assertEqual([(r["id"],r["revision"],r["kind"],r["state"]) for r in rows],
+                         [(self.key,1,"plan","unknown")])
+        with patch.object(dialogue,"_CONTEXT",-1):
+            self.wait(self.add("以前提到过单杠吗？"))
+        sent = str(json.loads(self.invoke.call_args.args[1]))
+        self.assertIn("本人提过计划，是否执行未知", sent)
+        self.assertNotIn("你最想了解什么", sent)
+        self.notes[self.key].update(revision=2, text="更正，我没打算练单杠。")
+        with dialogue._store(self.home) as db:
+            self.assertFalse(health_memory.recall(db, self.home, grant, DAY, "单杠"))
+
+    def test_question_split_preserves_assertion_and_rejects_ambiguous_scope(self):
+        import health_memory
+        insights.enable(self.home)
+        grant = dialogue._grant(self.home)[1]
+        with dialogue._store(self.home,write=True) as db:
+            cases = [
+                ("我练了单杠，你怎么看？", "done"),
+                ("我今天练了单杠。你最想了解什么？", "done"),
+                ("我计划明天练单杠, 你觉得呢?", "unknown"),
+                ("我没练单杠，你还想问什么？", "not_done"),
+                ("我练了单杠，对不对？", None),
+                ("我练了单杠，是吗？", None),
+                ("我是不是练了单杠，你知道吗？", None),
+                ("假如我练了单杠，你怎么看？", None),
+                ("如果明天有空，我打算练单杠，你觉得呢？", None),
+                ("他练了单杠，你最想了解什么？", None),
+                ("朋友说，我练了单杠，你怎么看？", None),
+                ("小李说我练了单杠，你怎么看？", None),
+                ("我听说过练单杠，你觉得如何？", None),
+                ("我没打算练单杠，你觉得呢？", None),
+                ("要是我练了单杠，你觉得呢？", None),
+                ("我练了单杠吗？", None),
+            ]
+            for text, expected in cases:
+                with self.subTest(text=text):
+                    key=self.add(text)
+                    health_memory.record(db,self.notes[key],grant,[])
+                    row=db.execute("SELECT state FROM health_links WHERE id=?", (key,)).fetchone()
+                    self.assertEqual(row and row[0],expected)

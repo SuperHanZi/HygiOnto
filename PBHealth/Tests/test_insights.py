@@ -378,3 +378,15 @@ class Insights(unittest.TestCase):
         self.refresh()
         self.assertIn("还",self.read()["headline"])
         self.assertIn("来源",self.read()["methodNote"])
+
+    def test_unavailable_does_not_replay_after_probe_or_user_reenable(self):
+        self.gateway()
+        insights.enable(self.home)
+        self.send.side_effect = ModelError("unavailable")
+        self.assertEqual(self.refresh()["result"], "unavailable")
+        self.send.side_effect = None
+        self.assertEqual(insights.probe(self.home), {"probe":"ok"})
+        insights.disable(self.home)
+        insights.enable(self.home)
+        self.assertEqual(self.refresh(70)["result"], "unavailable")
+        self.assertEqual(self.send.call_count, 2)  # One original attempt and one synthetic probe.
