@@ -1,0 +1,2 @@
+// Keep the selected Apple development team local to this checkout.
+#include? "../.local-build/Signing.local.xcconfig"

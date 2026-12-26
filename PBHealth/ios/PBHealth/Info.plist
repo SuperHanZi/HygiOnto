@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+<key>CFBundleDisplayName</key><string>三康</string>
+<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.1.1</string>
+<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+<key>LSRequiresIPhoneOS</key><true/>
+<key>NSHealthUpdateUsageDescription</key><string>将经核实的本人咖啡因、饮水与饮食能量记录按实际时间自动存到健康，便于与睡眠对照。可以逐项授权或暂停。</string>
+<key>NSHealthShareUsageDescription</key><string>读取所选类型全部可见历史中的睡眠、心率、HRV、运动、训练、锻炼圆环及当天目标、正念及饮食记录，区分写入应用、设备来源与手工录入，计算个人健康趋势。经您授权后仅向配对的私人主机同步。</string>
+<key>NSMicrophoneUsageDescription</key><string>点“开始口述”或“开始实时对话”后在本机转写。实时对话每轮自动发送，原声保存在三康 Hub。退出会停止收音。</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>普通话仅在本机转写。记录保存在三康 Hub。实时对话或“发送并提问”会通过 Magpie 将文字和必要摘要发送给模型。</string>
+<key>NSLocalNetworkUsageDescription</key><string>仅当您授权私人主机同步后，连接您的本地健康数据接收服务。</string>
+<key>UIBackgroundModes</key><array><string>fetch</string><string>processing</string></array>
+<key>BGTaskSchedulerPermittedIdentifiers</key><array><string>org.pbhealth.personal.retry</string><string>org.pbhealth.personal.cache-upload</string></array>
+<key>UILaunchScreen</key><dict/>
+<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+</dict></plist>

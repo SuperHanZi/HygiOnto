@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+case "$1" in
+    configure|abort-upgrade|abort-remove|abort-deconfigure) ;;
+    *) exit 0 ;;
+esac
+home=/var/lib/hygionto
+if ! getent passwd hygionto >/dev/null; then
+    adduser --system --group --home "$home" --no-create-home --shell /usr/sbin/nologin hygionto
+fi
+getent passwd hygionto | awk -F: '$3>0 && $3<1000 && $6=="/var/lib/hygionto" && $7=="/usr/sbin/nologin" {ok=1} END {exit !ok}'
+test "$(id -gn hygionto)" = hygionto
+test ! -L "$home"
+if [ ! -e "$home" ]; then
+    install -d -o hygionto -g hygionto -m 0700 "$home"
+fi
+test -d "$home"
+test "$(stat -c '%U:%G:%a' "$home")" = hygionto:hygionto:700
+unit=hygionto.service
+deb-systemd-helper unmask "$unit"
+if deb-systemd-helper --quiet was-enabled "$unit"; then
+    deb-systemd-helper enable "$unit"
+else
+    deb-systemd-helper update-state "$unit"
+fi
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    if [ -n "${2:-}" ]; then
+        deb-systemd-invoke restart "$unit"
+    else
+        deb-systemd-invoke start "$unit"
+    fi
+fi
